@@ -168,37 +168,76 @@ def redact_financial_data(data: dict) -> dict:
         cleaned.pop(k, None)
     return cleaned
 
+def redact_profit_only(data: dict) -> dict:
+    """Strip profit metrics for PM and PE roles while retaining value and cost"""
+    if not isinstance(data, dict):
+        return data
+    cleaned = dict(data)
+    profit_keys = [
+        "profit", "profitMargin", "targetProfit", "projectedProfit"
+    ]
+    for k in profit_keys:
+        cleaned.pop(k, None)
+    return cleaned
+
+def get_user_permissions_entry(user: dict, cur) -> dict:
+    """Retrieve {hospitals, projects} permissions entry for a user using an open DB cursor."""
+    user_key = user.get("userKey")
+    username = (user.get("username") or "").lower()
+    cur.execute("SELECT data FROM projects WHERE code = 'FILE:USER_PERMISSIONS_DATA';")
+    row = cur.fetchone()
+    if not row:
+        return {"hospitals": [], "projects": []}
+    pdata = row[0] if isinstance(row[0], dict) else json.loads(row[0])
+    perms = pdata.get("permissions", {})
+    user_perms = perms.get(user_key) if user_key else None
+    if not user_perms and username:
+        cur.execute("SELECT data FROM projects WHERE code = 'FILE:CUSTOMER_ACCOUNTS_DATA';")
+        acc_row = cur.fetchone()
+        if acc_row:
+            acc_data = acc_row[0] if isinstance(acc_row[0], dict) else json.loads(acc_row[0])
+            for k, acc in acc_data.get("accounts", {}).items():
+                if (acc.get("username", "")).lower() == username:
+                    user_perms = perms.get(k)
+                    break
+    if isinstance(user_perms, dict):
+        return {
+            "hospitals": user_perms.get("hospitals") or [],
+            "projects": user_perms.get("projects") or []
+        }
+    return {"hospitals": [], "projects": []}
+
+def is_project_allowed_for_perms(pcode: str, pdata: dict, user_perms: dict, all_projects_customer_map: dict) -> bool:
+    """Match frontend isProjectAllowedForCustomer logic (BUG-12, BUG-13)."""
+    if not pcode or not isinstance(user_perms, dict):
+        return False
+    allowed_h = user_perms.get("hospitals") or []
+    allowed_p = user_perms.get("projects") or []
+    if pcode in allowed_p:
+        return True
+    customer = pdata.get("customer") if isinstance(pdata, dict) else None
+    if customer and customer in allowed_h:
+        hospital_projects_in_p = [
+            code for code in allowed_p
+            if all_projects_customer_map.get(code) == customer
+        ]
+        if len(hospital_projects_in_p) > 0:
+            return pcode in allowed_p
+        return True
+    return False
+
 def get_allowed_project_codes(user: dict) -> List[str]:
     """Retrieve allowed project codes for a user from FILE:USER_PERMISSIONS_DATA (BUG-12)"""
     role = user.get("role", "")
     if role in ["admin", "pm", "accounting"]:
         return []  # Empty means all allowed
-    user_key = user.get("userKey")
-    username = user.get("username", "").lower()
     allowed = set()
     try:
         with get_db_connection() as conn:
             with conn.cursor() as cur:
-                cur.execute("SELECT data FROM projects WHERE code = 'FILE:USER_PERMISSIONS_DATA';")
-                row = cur.fetchone()
-                if row:
-                    pdata = row[0] if isinstance(row[0], dict) else json.loads(row[0])
-                    perms = pdata.get("permissions", {})
-                    # Look up by userKey
-                    user_perms = perms.get(user_key)
-                    if not user_perms and username:
-                        # Try finding key by username
-                        cur.execute("SELECT data FROM projects WHERE code = 'FILE:CUSTOMER_ACCOUNTS_DATA';")
-                        acc_row = cur.fetchone()
-                        if acc_row:
-                            acc_data = acc_row[0] if isinstance(acc_row[0], dict) else json.loads(acc_row[0])
-                            for k, acc in acc_data.get("accounts", {}).items():
-                                if (acc.get("username", "")).lower() == username:
-                                    user_perms = perms.get(k)
-                                    break
-                    if user_perms and isinstance(user_perms, dict):
-                        for p in user_perms.get("projects", []):
-                            allowed.add(p)
+                user_perms = get_user_permissions_entry(user, cur)
+                for p in user_perms.get("projects", []):
+                    allowed.add(p)
     except Exception as e:
         logger.error(f"Error fetching user permissions: {e}")
     return list(allowed)
@@ -315,25 +354,33 @@ async def get_all_projects(request: Request):
                 results = []
 
                 # Scope checking for PE/Tech/Customer (BUG-12, BUG-13)
-                is_restricted = role in ["pe", "tech", "technician", "customer"]
-                allowed_codes = set(get_allowed_project_codes(user)) if is_restricted else None
-
+                is_restricted_scope = role in ["pe", "tech", "technician", "customer"]
+                parsed_rows = []
+                all_projects_customer_map = {}
                 for row in rows:
                     pcode = row[0]
-                    # Filter out projects outside permissions for restricted roles
-                    if allowed_codes is not None and pcode not in allowed_codes:
-                        continue
-
                     pdata = row[1] if isinstance(row[1], dict) else json.loads(row[1])
+                    all_projects_customer_map[pcode] = pdata.get("customer") if isinstance(pdata, dict) else None
+                    parsed_rows.append((pcode, pdata, row[2]))
 
-                    # Redact cost & profit for restricted roles (BUG-19)
-                    if is_restricted:
+                user_perms = get_user_permissions_entry(user, cur) if is_restricted_scope else None
+
+                for pcode, pdata, updated_at in parsed_rows:
+                    # Filter out projects outside permissions for restricted roles
+                    if is_restricted_scope:
+                        if not is_project_allowed_for_perms(pcode, pdata, user_perms, all_projects_customer_map):
+                            continue
+
+                    # Redact financials based on role (BUG-19)
+                    if role in ["tech", "technician", "customer"]:
                         pdata = redact_financial_data(pdata)
+                    elif role in ["pm", "pe"]:
+                        pdata = redact_profit_only(pdata)
 
                     results.append({
                         "code": pcode,
                         "data": pdata,
-                        "updated_at": row[2].isoformat() if row[2] else None
+                        "updated_at": updated_at.isoformat() if updated_at else None
                     })
         return {"data": results, "error": None}
     except Exception as e:
@@ -363,12 +410,18 @@ async def get_record(code: str, request: Request):
                     pdata = row[1] if isinstance(row[1], dict) else json.loads(row[1])
                     
                     # If user is restricted and viewing a project record, enforce IDOR permission check and redact financials (BUG-12, BUG-19)
-                    if user and user.get("role") in ["pe", "tech", "technician", "customer"]:
-                        if not code.startswith("FILE:") and not code.startswith("SHARE:") and not code.startswith("sh_"):
-                            allowed_codes = get_allowed_project_codes(user)
-                            if allowed_codes and code not in allowed_codes:
+                    user_role = user.get("role") if user else ""
+                    if user and not code.startswith("FILE:") and not code.startswith("SHARE:") and not code.startswith("sh_"):
+                        if user_role in ["pe", "tech", "technician", "customer"]:
+                            user_perms = get_user_permissions_entry(user, cur)
+                            cur.execute("SELECT code, data->>'customer' FROM projects WHERE code NOT LIKE 'FILE:%' AND code NOT LIKE 'SHARE:%';")
+                            all_map = {r[0]: r[1] for r in cur.fetchall()}
+                            if not is_project_allowed_for_perms(code, pdata, user_perms, all_map):
                                 raise HTTPException(status_code=403, detail="Forbidden: You do not have permission to access this project")
+                        if user_role in ["tech", "technician", "customer"]:
                             pdata = redact_financial_data(pdata)
+                        elif user_role in ["pm", "pe"]:
+                            pdata = redact_profit_only(pdata)
 
                     # Return record data (Admin and PM access FILE:CUSTOMER_ACCOUNTS_DATA to view and copy credentials)
 
@@ -436,17 +489,30 @@ async def upsert_record(payload: UpsertPayload, request: Request):
     role = user.get("role", "")
 
     # Role permission checks on write
-    if payload.code == "FILE:CUSTOMER_ACCOUNTS_DATA" and role not in ["admin", "pm"]:
-        raise HTTPException(status_code=403, detail="Only admin or PM can update user accounts")
+    if payload.code in ["FILE:CUSTOMER_ACCOUNTS_DATA", "FILE:USER_PERMISSIONS_DATA"] and role not in ["admin", "pm"]:
+        raise HTTPException(status_code=403, detail="Only admin or PM can update user accounts and permissions")
 
     if not payload.code.startswith("FILE:") and not payload.code.startswith("SHARE:"):
-        # Modifying project data: PE, Tech, Customer cannot modify project settings
+        # Modifying project data: Tech, Customer cannot modify project settings
         if role in ["tech", "technician", "customer"]:
             raise HTTPException(status_code=403, detail="Forbidden: Role not authorized to modify projects")
 
     try:
         with get_db_connection() as conn:
             with conn.cursor() as cur:
+                # PE can only modify existing projects within their assigned permissions (cannot create new projects)
+                if role == "pe" and not payload.code.startswith("FILE:") and not payload.code.startswith("SHARE:"):
+                    cur.execute("SELECT data FROM projects WHERE code = %s;", (payload.code,))
+                    existing_proj_row = cur.fetchone()
+                    if not existing_proj_row:
+                        raise HTTPException(status_code=403, detail="Forbidden: PE cannot create new projects")
+                    existing_proj_data = existing_proj_row[0] if isinstance(existing_proj_row[0], dict) else json.loads(existing_proj_row[0])
+                    user_perms = get_user_permissions_entry(user, cur)
+                    cur.execute("SELECT code, data->>'customer' FROM projects WHERE code NOT LIKE 'FILE:%' AND code NOT LIKE 'SHARE:%';")
+                    all_map = {r[0]: r[1] for r in cur.fetchall()}
+                    if not is_project_allowed_for_perms(payload.code, existing_proj_data, user_perms, all_map):
+                        raise HTTPException(status_code=403, detail="Forbidden: You do not have permission to modify this project")
+
                 # Concurrent update safety for central records: merge dictionary keys & union arrays (BUG-06)
                 if payload.code.startswith("FILE:"):
                     cur.execute("SELECT data FROM projects WHERE code = %s;", (payload.code,))
@@ -480,7 +546,26 @@ async def batch_sync(payload: BatchPayload, request: Request):
     try:
         with get_db_connection() as conn:
             with conn.cursor() as cur:
+                pe_user_perms = None
+                pe_all_map = None
+                if role == "pe":
+                    pe_user_perms = get_user_permissions_entry(user, cur)
+                    cur.execute("SELECT code, data->>'customer' FROM projects WHERE code NOT LIKE 'FILE:%' AND code NOT LIKE 'SHARE:%';")
+                    pe_all_map = {r[0]: r[1] for r in cur.fetchall()}
+
                 for item in payload.items:
+                    if item.code in ["FILE:CUSTOMER_ACCOUNTS_DATA", "FILE:USER_PERMISSIONS_DATA"] and role not in ["admin", "pm"]:
+                        raise HTTPException(status_code=403, detail="Forbidden: Only admin or PM can update user accounts and permissions")
+
+                    if role == "pe" and not item.code.startswith("FILE:") and not item.code.startswith("SHARE:"):
+                        if item.code not in pe_all_map:
+                            raise HTTPException(status_code=403, detail="Forbidden: PE cannot create new projects")
+                        cur.execute("SELECT data FROM projects WHERE code = %s;", (item.code,))
+                        erow = cur.fetchone()
+                        edata = erow[0] if (erow and isinstance(erow[0], dict)) else (json.loads(erow[0]) if erow else {})
+                        if not is_project_allowed_for_perms(item.code, edata, pe_user_perms, pe_all_map):
+                            raise HTTPException(status_code=403, detail="Forbidden: Project outside PE permissions")
+
                     item_data = item.data
                     if item.code.startswith("FILE:"):
                         cur.execute("SELECT data FROM projects WHERE code = %s;", (item.code,))
@@ -508,9 +593,18 @@ async def delete_record(code: str, request: Request):
     user = await get_current_user(request)
     role = user.get("role", "")
 
-    # Only admin and pm can delete projects (BUG-05, BUG-14, BUG-18)
-    if role not in ["admin", "pm"]:
-        raise HTTPException(status_code=403, detail="Forbidden: Only Admin and PM can delete records")
+    central_files = {
+        "FILE:CUSTOMER_ACCOUNTS_DATA", "FILE:USER_PERMISSIONS_DATA",
+        "FILE:CUSTOM_HOSPITALS_LIST", "FILE:CUSTOM_YEARS_LIST",
+        "FILE:SIGNER_ROLES_HISTORY", "FILE:SIGNER_NAMES_HISTORY"
+    }
+    # PE can delete individual uploaded FILE:* attachments (non-central), while only Admin and PM can delete projects or central files
+    if code.startswith("FILE:") and code not in central_files:
+        if role not in ["admin", "pm", "pe"]:
+            raise HTTPException(status_code=403, detail="Forbidden: Role not authorized to delete file attachments")
+    else:
+        if role not in ["admin", "pm"]:
+            raise HTTPException(status_code=403, detail="Forbidden: Only Admin and PM can delete projects or system records")
 
     try:
         with get_db_connection() as conn:

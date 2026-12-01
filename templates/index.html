@@ -2985,19 +2985,11 @@ select.form-control {
     gap: 20px;
 }
 
-.role-pe .cost-split-grid-subtab {
-    grid-template-columns: 1fr;
-}
-
 .dashboard-kpi-grid {
     display: grid;
     grid-template-columns: 1.2fr 1.3fr 1.5fr;
     gap: 24px;
     align-items: start;
-}
-
-.role-pe .dashboard-kpi-grid {
-    grid-template-columns: 1.2fr 1.3fr;
 }
 
 .doc-split-grid-subtab {
@@ -3504,7 +3496,7 @@ body.gallery-select-mode .gallery-select-cb-wrapper {
                             <i class="fa-solid fa-plus-circle"></i> สร้างโครงการใหม่
                         </button>
                         <!-- Edit Project Button -->
-                        <button class="btn btn-sm btn-outline btn-block hide-accounting hide-customer hide-pe hide-technician hide-tech" id="open-edit-project-btn" style="width: 100%; font-size: 11px; padding: 5px; height: auto; border-radius: var(--radius-sm); margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 5px;">
+                        <button class="btn btn-sm btn-outline btn-block hide-accounting hide-customer hide-technician hide-tech" id="open-edit-project-btn" style="width: 100%; font-size: 11px; padding: 5px; height: auto; border-radius: var(--radius-sm); margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 5px;">
                             <i class="fa-solid fa-pen-to-square"></i> แก้ไข/ลบโครงการนี้
                         </button>
                         <!-- Copy Share Link Button - PM only -->
@@ -3541,7 +3533,7 @@ body.gallery-select-mode .gallery-select-cb-wrapper {
                         <a href="#" class="subnav-tab-item" data-subtab="photos-files">
                             <i class="fa-solid fa-images"></i> รูปภาพ / ไฟล์
                         </a>
-                        <a href="#" class="subnav-tab-item hide-customer hide-technician hide-tech hide-pe" data-subtab="cost-tab">
+                        <a href="#" class="subnav-tab-item hide-customer hide-technician hide-tech" data-subtab="cost-tab">
                             <i class="fa-solid fa-hand-holding-dollar"></i> ค่าใช้จ่ายโครงการ
                         </a>
                         <a href="#" class="subnav-tab-item" data-subtab="documents-tab">
@@ -3879,7 +3871,7 @@ body.gallery-select-mode .gallery-select-cb-wrapper {
                                 </div>
                                 
                                 <!-- Right Column: Financials -->
-                                <div class="hide-pe">
+                                <div>
                                     <h4 class="chart-title">สรุปค่าใช้จ่ายโครงการ</h4>
                                     <div class="financial-summary-widget hide-customer hide-technician hide-tech" style="margin-top: 8px;">
                                         <div class="fin-row">
@@ -3888,7 +3880,7 @@ body.gallery-select-mode .gallery-select-cb-wrapper {
                                                 <span class="fin-val text-navy" id="fin-cost-summary">0</span>
                                                 <span class="fin-unit">บาท</span>
                                             </div>
-                                            <div class="fin-box hide-pm" style="padding: 10px;">
+                                            <div class="fin-box hide-pm hide-pe" style="padding: 10px;">
                                                 <span class="fin-lbl">กำไร</span>
                                                 <span class="fin-val text-green" id="fin-profit-summary">0</span>
                                                 <span class="fin-unit">บาท</span>
@@ -3900,7 +3892,7 @@ body.gallery-select-mode .gallery-select-cb-wrapper {
                                                 <span class="fin-val text-muted" id="fin-loss-summary">-</span>
                                                 <span class="fin-unit">บาท</span>
                                             </div>
-                                            <div class="fin-box highlighted-profit hide-pm" style="padding: 10px;">
+                                            <div class="fin-box highlighted-profit hide-pm hide-pe" style="padding: 10px;">
                                                 <span class="fin-lbl">กำไรสุทธิ</span>
                                                 <span class="fin-val text-orange" id="fin-netprofit-summary">0</span>
                                                 <span class="fin-unit">บาท</span>
@@ -4646,7 +4638,7 @@ body.gallery-select-mode .gallery-select-cb-wrapper {
                                     <!-- Action Buttons Group -->
                                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                                         <!-- Edit Button -->
-                                        <button class="btn btn-outline btn-sm hide-accounting hide-customer hide-pe hide-technician hide-tech" id="open-edit-project-btn-inline" style="height: 36px; padding: 0 14px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; border-radius: 6px; background: #ffffff; border: 1px solid var(--border-color); color: var(--navy-dark); cursor: pointer; transition: background 0.2s;">
+                                        <button class="btn btn-outline btn-sm hide-accounting hide-customer hide-technician hide-tech" id="open-edit-project-btn-inline" style="height: 36px; padding: 0 14px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; border-radius: 6px; background: #ffffff; border: 1px solid var(--border-color); color: var(--navy-dark); cursor: pointer; transition: background 0.2s;">
                                             <i class="fa-solid fa-pen-to-square" style="color: var(--primary-blue); font-size: 13px;"></i> แก้ไข/ลบโครงการ
                                         </button>
                                         <!-- Share Link Button -->
@@ -4768,7 +4760,7 @@ body.gallery-select-mode .gallery-select-cb-wrapper {
                                 </div>
 
                                 <!-- Project charts -->
-                                    <div class="chart-container-card hide-customer hide-pe hide-technician hide-tech">
+                                    <div class="chart-container-card hide-customer hide-technician hide-tech">
                                         <h4 class="chart-title">สรุปค่าใช้จ่ายโครงการ</h4>
                                         <div class="financial-summary-widget hide-customer hide-technician hide-tech">
                                             <div class="fin-row">
@@ -4777,7 +4769,7 @@ body.gallery-select-mode .gallery-select-cb-wrapper {
                                                     <span class="fin-val text-navy" id="detail-fin-cost">0</span>
                                                     <span class="fin-unit">บาท</span>
                                                 </div>
-                                                <div class="fin-box hide-pm">
+                                                <div class="fin-box hide-pm hide-pe">
                                                     <span class="fin-lbl">กำไร</span>
                                                     <span class="fin-val text-green" id="detail-fin-profit">0</span>
                                                     <span class="fin-unit">บาท</span>
@@ -4789,7 +4781,7 @@ body.gallery-select-mode .gallery-select-cb-wrapper {
                                                     <span class="fin-val text-muted" id="detail-fin-loss">-</span>
                                                     <span class="fin-unit">บาท</span>
                                                 </div>
-                                                <div class="fin-box highlighted-profit hide-pm">
+                                                <div class="fin-box highlighted-profit hide-pm hide-pe">
                                                     <span class="fin-lbl">กำไรสุทธิ</span>
                                                     <span class="fin-val text-orange" id="detail-fin-netprofit">0</span>
                                                     <span class="fin-unit">บาท</span>
@@ -4899,16 +4891,16 @@ body.gallery-select-mode .gallery-select-cb-wrapper {
                                             <button class="btn btn-sm btn-outline" id="btn-add-gantt-phase" style="font-size: 11px; padding: 6px 12px; height: auto;">
                                                 <i class="fa-solid fa-folder-plus"></i> เพิ่ม Phase
                                             </button>
-                                            <button class="btn btn-sm btn-outline hide-accounting hide-customer hide-pe hide-technician hide-tech" id="btn-add-gantt-type" style="font-size: 11px; padding: 6px 12px; height: auto;">
+                                            <button class="btn btn-sm btn-outline hide-accounting hide-customer hide-technician hide-tech" id="btn-add-gantt-type" style="font-size: 11px; padding: 6px 12px; height: auto;">
                                                 <i class="fa-solid fa-tags"></i> เพิ่มประเภทงาน
                                             </button>
-                                            <button class="btn btn-sm btn-outline hide-accounting hide-customer hide-pe hide-technician hide-tech" id="btn-add-gantt-cat" style="font-size: 11px; padding: 6px 12px; height: auto;">
+                                            <button class="btn btn-sm btn-outline hide-accounting hide-customer hide-technician hide-tech" id="btn-add-gantt-cat" style="font-size: 11px; padding: 6px 12px; height: auto;">
                                                 <i class="fa-solid fa-list"></i> เพิ่มหมวดงาน
                                             </button>
-                                            <button class="btn btn-sm btn-outline hide-accounting hide-customer hide-pe hide-technician hide-tech" id="btn-add-gantt-task" style="font-size: 11px; padding: 6px 12px; height: auto;">
+                                            <button class="btn btn-sm btn-outline hide-accounting hide-customer hide-technician hide-tech" id="btn-add-gantt-task" style="font-size: 11px; padding: 6px 12px; height: auto;">
                                                 <i class="fa-solid fa-bars-staggered"></i> เพิ่มงานย่อย
                                             </button>
-                                            <button class="btn btn-sm btn-primary hide-accounting hide-customer hide-pe hide-technician hide-tech" id="btn-save-gantt" style="font-size: 11px; padding: 6px 12px; height: auto;">
+                                            <button class="btn btn-sm btn-primary hide-accounting hide-customer hide-technician hide-tech" id="btn-save-gantt" style="font-size: 11px; padding: 6px 12px; height: auto;">
                                                 <i class="fa-solid fa-floppy-disk"></i> บันทึกแผนงาน
                                             </button>
                                         </div>
@@ -4938,7 +4930,7 @@ body.gallery-select-mode .gallery-select-cb-wrapper {
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="hide-accounting hide-customer hide-pe hide-technician hide-tech" style="display: flex; flex-direction: column; min-width: 480px; flex-grow: 1; max-width: 650px;">
+                                    <div class="hide-accounting hide-customer hide-technician hide-tech" style="display: flex; flex-direction: column; min-width: 480px; flex-grow: 1; max-width: 650px;">
                                         <span style="font-size: 11px; font-weight: 600; color: var(--navy-dark); display: block; margin-bottom: 4px;">เครื่องมือระบายสี (Brush):</span>
                                         <div style="display: flex; gap: 6px; width: 100%;">
                                             <button id="brush-red" class="btn btn-sm active" style="font-size: 10px; padding: 5px 6px; height: 32px; background: #f87171; color: #7f1d1d; border: 2px solid #b91c1c; font-weight: 800; cursor: pointer; border-radius: 4px; border-style: solid; white-space: nowrap; flex: 1; display: inline-flex; align-items: center; justify-content: center;">แดง (ดังมาก)</button>
@@ -4996,7 +4988,7 @@ body.gallery-select-mode .gallery-select-cb-wrapper {
                                         <h2 class="section-title">หนังสือขอเข้างาน (Work Permit Letters)</h2>
                                         <p class="section-subtitle">อัปโหลดและจัดเก็บหนังสือขอเข้างานหรือใบอนุญาตปฏิบัติงานหน้างาน</p>
                                     </div>
-                                    <button class="btn btn-sm btn-outline hide-accounting hide-customer hide-pe hide-technician hide-tech" id="open-plan-doc-modal-btn" style="font-size: 11px; padding: 6px 12px; height: auto;">
+                                    <button class="btn btn-sm btn-outline hide-accounting hide-customer hide-technician hide-tech" id="open-plan-doc-modal-btn" style="font-size: 11px; padding: 6px 12px; height: auto;">
                                         <i class="fa-solid fa-cloud-arrow-up"></i> อัปโหลดหนังสือขอเข้างาน
                                     </button>
                                 </div>
@@ -5137,10 +5129,10 @@ body.gallery-select-mode .gallery-select-cb-wrapper {
                         </div>
                         
                         <!-- Subtab 6: Cost Management (Project Cost) -->
-                        <div id="subtab-cost-tab-view" class="subtab-panel hide-pe">
+                        <div id="subtab-cost-tab-view" class="subtab-panel">
                             <!-- Left: Cost Summary Panel -->
                             <div class="cost-split-grid-subtab hide-customer">
-                                <div class="cost-summary-panel hide-pe">
+                                <div class="cost-summary-panel">
                                     <h4 class="panel-subtitle-thai">สรุปค่าใช้จ่ายของโครงการ</h4>
                                     <div class="cost-metric-card-group">
                                         <div class="cost-metric-row">
@@ -5157,7 +5149,7 @@ body.gallery-select-mode .gallery-select-cb-wrapper {
                                                 <span class="unit">บาท</span>
                                             </div>
                                         </div>
-                                        <div class="cost-metric-row hide-pm">
+                                        <div class="cost-metric-row hide-pm hide-pe">
                                             <span class="lbl">กำไร</span>
                                             <div class="val-group">
                                                 <span class="val text-green" id="subtab-cost-v-profit">0</span>
@@ -5182,10 +5174,10 @@ body.gallery-select-mode .gallery-select-cb-wrapper {
                                             <button class="btn btn-sm hide-customer" id="subtab-export-expenses-btn" style="font-family: 'Prompt'; font-size: 11px; background-color: #107c41; color: #ffffff; border: none; box-shadow: var(--shadow-sm); display: inline-flex; align-items: center; gap: 5px; cursor: pointer; padding: 4px 10px; border-radius: 4px;">
                                                 <i class="fa-solid fa-file-excel"></i> Export Excel
                                             </button>
-                                            <button class="btn btn-sm btn-outline-blue hide-accounting hide-pe" id="subtab-open-expense-modal-btn" style="font-family: 'Prompt'; font-size: 11px;">
+                                            <button class="btn btn-sm btn-outline-blue hide-accounting" id="subtab-open-expense-modal-btn" style="font-family: 'Prompt'; font-size: 11px;">
                                                 <i class="fa-solid fa-plus"></i> บันทึกจ่ายตรง
                                             </button>
-                                            <button class="btn btn-sm btn-primary hide-accounting hide-pe" id="subtab-open-drawdown-modal-btn" style="font-family: 'Prompt'; font-size: 11px; background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-light)); border: none; box-shadow: var(--shadow-sm);">
+                                            <button class="btn btn-sm btn-primary hide-accounting" id="subtab-open-drawdown-modal-btn" style="font-family: 'Prompt'; font-size: 11px; background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-light)); border: none; box-shadow: var(--shadow-sm);">
                                                 <i class="fa-solid fa-paper-plane"></i> ขอเบิกงบโครงการ
                                             </button>
                                         </div>
@@ -6284,7 +6276,7 @@ function createRailwayClient() {
                         in: async (col, vals) => {
                             if (col === "code" && Array.isArray(vals)) {
                                 for (const v of vals) {
-                                    await fetch(`/api/db/record/${encodeURIComponent(v)}`, { method: 'DELETE' });
+                                    await fetch(`/api/db/record/${encodeURIComponent(v)}`, { method: 'DELETE', headers: getAuthHeaders() });
                                 }
                             }
                             return { data: null, error: null };
@@ -8358,7 +8350,7 @@ function renderHospitalsGrid(activeProjects) {
                          <span style="color: var(--text-muted); font-weight: 600;">ต้นทุนโครงการรวม</span>
                          <span style="color: var(--navy-dark); font-weight: 700;">${formatNumber(totalCost)} บาท</span>
                      </div>
-                     <div class="hide-pm" style="display: flex; justify-content: space-between; font-size: 11px; border-top: 1px dashed var(--border-color); padding-top: 6px;">
+                     <div class="hide-pm hide-pe" style="display: flex; justify-content: space-between; font-size: 11px; border-top: 1px dashed var(--border-color); padding-top: 6px;">
                          <span style="color: var(--navy-medium); font-weight: 700;">กำไรรวมประมาณการ</span>
                          <span style="color: var(--color-inprogress); font-weight: 700;">${formatNumber(totalProfit)} บาท</span>
                      </div>
@@ -8383,7 +8375,7 @@ function renderHospitalsGrid(activeProjects) {
                     : `<div style="display: flex; gap: 16px; font-size: 11px; background: rgba(255,255,255,0.7); padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid #cbd5e1;">
                          <div><span style="color: var(--text-muted); font-size: 10px;">มูลค่า:</span> <strong style="color: var(--navy-dark);">${formatNumber(p.value)}</strong></div>
                          <div><span style="color: var(--text-muted); font-size: 10px;">ต้นทุน:</span> <strong style="color: var(--navy-dark);">${formatNumber(p.cost)}</strong></div>
-                         <div class="hide-pm"><span style="color: var(--text-muted); font-size: 10px;">กำไร:</span> <strong style="color: ${projectProfit >= 0 ? 'var(--color-inprogress)' : '#ef4444'};">${formatNumber(projectProfit)}</strong></div>
+                         <div class="hide-pm hide-pe"><span style="color: var(--text-muted); font-size: 10px;">กำไร:</span> <strong style="color: ${projectProfit >= 0 ? 'var(--color-inprogress)' : '#ef4444'};">${formatNumber(projectProfit)}</strong></div>
                        </div>`;
                 
                 const poDateStr = p.poDate || p.start || '15/01/2026';
@@ -9875,7 +9867,7 @@ function updateScurveTotals(project) {
 
     let displayWeeklySums = actualWeeklySums; // Always display actual weekly sums
     
-    const hideBudget = (appState.currentRole === "pe" || appState.currentRole === "customer" || appState.currentRole === "technician" || appState.currentRole === "tech");
+    const hideBudget = (appState.currentRole === "customer" || appState.currentRole === "technician" || appState.currentRole === "tech");
     const hideWeight = (appState.currentRole === "customer");
     const labelColspan = 2 + (hideBudget ? 0 : 1) + (hideWeight ? 0 : 1) + 1;
 
@@ -9924,7 +9916,7 @@ function updateScurveTotals(project) {
     footerHtml += `<td class="hide-accounting hide-customer"></td></tr>`;
 
     // Add manually editable cumulative plan progress row
-    const canEditPlan = (appState.currentRole === "pm" || appState.currentRole === "admin") && appState.selectedDetailProject !== "all";
+    const canEditPlan = (appState.currentRole === "pm" || appState.currentRole === "admin" || appState.currentRole === "pe") && appState.selectedDetailProject !== "all";
     const planReadonlyAttr = canEditPlan ? '' : 'readonly';
     const planEditInputStyle = `style="width: 100%; font-size: 10px; text-align: center; padding: 3px 2px; border: 1px solid var(--border-color); border-radius: 4px; background: #fff; color: #1e40af; font-weight: bold;"`;
     const planInputStyle = `style="width: 100%; font-size: 10px; text-align: center; padding: 3px 2px; border: 1px solid transparent; background: transparent; color: #1e40af; font-weight: bold;"`;
@@ -10752,7 +10744,7 @@ function renderSubnavActualProgress(project) {
     if (!head || !body) return;
 
     // Build Headers
-    const hideBudget = (appState.currentRole === "pe" || appState.currentRole === "customer" || appState.currentRole === "technician" || appState.currentRole === "tech");
+    const hideBudget = (appState.currentRole === "customer" || appState.currentRole === "technician" || appState.currentRole === "tech");
     const hideWeight = (appState.currentRole === "customer");
     let headerRow1 = `<tr style="background: #e0e7ff; border-bottom: 1px solid var(--border-color); text-align: center; font-size: 13.5px; font-weight: 700;">
         <th rowspan="2" style="padding: 10px; width: 55px; border: 1px solid var(--border-color);">Items</th>
@@ -11363,7 +11355,7 @@ function renderSubnavCostTab(project) {
     const tableBody = document.getElementById("subtab-expenses-table-body");
     if (tableBody) {
         tableBody.innerHTML = "";
-        const isPM = (appState.currentRole === "pm" || appState.currentRole === "admin");
+        const isPM = (appState.currentRole === "pm" || appState.currentRole === "admin" || appState.currentRole === "pe");
         const colCount = isPM ? 6 : 5;
         if (!project.expenses || project.expenses.length === 0) {
             tableBody.innerHTML = `<tr><td colspan="${colCount}" class="text-center text-muted py-4">ไม่มีข้อมูลธุรกรรมรายจ่าย</td></tr>`;
@@ -11389,7 +11381,7 @@ function renderSubnavCostTab(project) {
             const statusHTML = `<span class="badge-status ${badgeClass}" title="${statusText}">${statusText}</span>`;
 
             const actionsHTML = `
-                <td class="text-center hide-accounting hide-pe">
+                <td class="text-center hide-accounting">
                     <div style="display: flex; gap: 6px; justify-content: center; align-items: center;">
                         <button class="btn btn-xs btn-outline-blue btn-edit-expense" 
                             data-idx="${idx}"
@@ -12112,7 +12104,7 @@ function renderSubnavPlanWork(project) {
                 else if (ext === "xlsx" || ext === "xls") { iconClass = "fa-solid fa-file-excel"; iconColor = "#2a9d8f"; fileTypeLabel = "Excel"; }
                 else if (["png","jpg","jpeg"].includes(ext)) { iconClass = "fa-solid fa-file-image"; iconColor = "#457b9d"; fileTypeLabel = "รูปภาพ"; }
                 
-                const canDel = (appState.currentRole === "pm" || appState.currentRole === "admin") && appState.selectedDetailProject !== "all";
+                const canDel = (appState.currentRole === "pm" || appState.currentRole === "admin" || appState.currentRole === "pe") && appState.selectedDetailProject !== "all";
                 const deleteBtn = canDel ? `<button class="btn-delete-plan-doc" data-idx="${doc.originalIdx}" title="ลบไฟล์" style="background:none;border:none;color:#e63946;cursor:pointer;padding:4px;font-size:14px;"><i class="fa-solid fa-trash-can"></i></button>` : '';
                 
                 const card = document.createElement("div");
@@ -12678,7 +12670,7 @@ function renderCostOverallBarChart(projectsList) {
                         backgroundColor: '#f59e0b', // Amber/Orange
                         borderRadius: 4
                     },
-                    ...(appState.currentRole !== 'pm' ? [{
+                    ...((appState.currentRole !== 'pm' && appState.currentRole !== 'pe') ? [{
                         label: 'กำไร (Profit)',
                         data: profits,
                         backgroundColor: '#10b981', // Green
@@ -13060,7 +13052,7 @@ function renderCostManagement() {
             const parts = exp.date.split("-");
             const formattedDate = window.formatDateToThaiBE(exp.date);
             
-            const canDelete = (appState.currentRole === "pm" || appState.currentRole === "admin") && activeCode !== "all";
+            const canDelete = (appState.currentRole === "pm" || appState.currentRole === "admin" || appState.currentRole === "pe") && activeCode !== "all";
             const deleteButtonHTML = canDelete 
                 ? `<button class="btn-delete-row" data-idx="${idx}" title="ลบรายการ"><i class="fa-solid fa-trash-can"></i></button>`
                 : `<button class="btn-delete-row" disabled style="opacity:0.3; cursor:not-allowed;" title="${activeCode === 'all' ? 'ไม่สามารถลบข้อมูลจากมุมมองภาพรวมได้' : 'ไม่มีสิทธิ์ลบข้อมูล'}"><i class="fa-solid fa-trash-can"></i></button>`;
@@ -14300,10 +14292,6 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.addEventListener("click", function(e) {
             e.preventDefault();
             const tabName = this.getAttribute("data-subtab");
-            if (appState.currentRole === "pe" && tabName === "cost-tab") {
-                showToast("คุณไม่มีสิทธิ์เข้าถึงแท็บค่าใช้จ่ายโครงการ", "warning");
-                return;
-            }
             // Check if we are in stacked view (Customer / Technician / Tech)
             const isCustOrTech = (appState.currentRole === "customer" || appState.currentRole === "technician" || appState.currentRole === "tech");
             if (isCustOrTech) {
@@ -14401,7 +14389,7 @@ document.addEventListener("DOMContentLoaded", () => {
         
         const docTypeSelect = document.getElementById("doc-type");
         if (docTypeSelect) {
-            const isRestricted = (appState.currentRole === "customer" || appState.currentRole === "pe");
+            const isRestricted = (appState.currentRole === "customer" || appState.currentRole === "technician" || appState.currentRole === "tech");
             for (let opt of docTypeSelect.options) {
                 if (isRestricted && opt.value !== "BOQ" && opt.value !== "Drawings") {
                     opt.style.display = "none";
@@ -15218,7 +15206,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     const isTech = (appState.currentRole === "technician" || appState.currentRole === "tech");
                     const defaultName = (appState.currentRole === "admin") ? "ผู้ดูแลระบบ" : (document.getElementById("username-display")?.textContent?.trim() || "");
                     addSignerRow({
-                        name: (isTech || appState.currentRole === "pm") ? defaultName : "",
+                        name: (isTech || appState.currentRole === "pm" || appState.currentRole === "pe") ? defaultName : "",
                         role: "ผู้ส่ง"
                     });
                 }
@@ -15226,7 +15214,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const isTech = (appState.currentRole === "technician" || appState.currentRole === "tech");
                 const defaultName = (appState.currentRole === "admin") ? "ผู้ดูแลระบบ" : (document.getElementById("username-display")?.textContent?.trim() || "");
                 addSignerRow({
-                    name: (isTech || appState.currentRole === "pm") ? defaultName : "",
+                    name: (isTech || appState.currentRole === "pm" || appState.currentRole === "pe") ? defaultName : "",
                     role: "ผู้ส่ง"
                 });
             }
@@ -16109,6 +16097,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const createProjectForm = document.getElementById("create-project-form");
 
     const openCreateProjectModal = () => {
+        if (appState.currentRole === "pe" || appState.currentRole === "accounting" || appState.currentRole === "technician" || appState.currentRole === "tech" || appState.currentRole === "customer") {
+            showToast("คุณไม่มีสิทธิ์สร้างโครงการใหม่", "warning");
+            return;
+        }
         const isQuoting = (appState.currentView === "quoting-projects-list");
         const modalTitle = createProjectModal.querySelector(".modal-title");
         const submitBtn = document.getElementById("btn-submit-create-project");
@@ -19250,7 +19242,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     `;
                 }
 
-                // Financial details (hidden for customer role)
+                // Financial details (hidden for customer role; profit hidden for PM and PE)
+                const hideProfitInPdf = (appState.currentRole === "pm" || appState.currentRole === "pe");
                 const finHTML = isCustomer ? "" : `
                     <div class="financial-grid">
                         <div class="fin-box">
@@ -19261,10 +19254,12 @@ document.addEventListener("DOMContentLoaded", () => {
                             <span class="fin-label">ต้นทุนประมาณการ</span>
                             <strong class="fin-val">${formatNumber(proj.cost)} บาท</strong>
                         </div>
+                        ${hideProfitInPdf ? "" : `
                         <div class="fin-box">
                             <span class="fin-label">กำไรขั้นต้น</span>
                             <strong class="fin-val text-green">${formatNumber(proj.profit)} บาท</strong>
                         </div>
+                        `}
                     </div>
                 `;
 
@@ -19837,7 +19832,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const openEditProjectBtn = document.getElementById("open-edit-project-btn");
 
     const openEditProjectModal = () => {
-        if (appState.currentRole === "pe" || appState.currentRole === "technician" || appState.currentRole === "tech" || appState.currentRole === "accounting" || appState.currentRole === "customer") {
+        if (appState.currentRole === "technician" || appState.currentRole === "tech" || appState.currentRole === "accounting" || appState.currentRole === "customer") {
             showToast("คุณไม่มีสิทธิ์แก้ไขหรือลบโครงการ", "warning");
             return;
         }
@@ -20103,6 +20098,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (deleteProjectBtn) {
         deleteProjectBtn.addEventListener("click", function() {
+            if (appState.currentRole === "pe" || appState.currentRole === "accounting" || appState.currentRole === "technician" || appState.currentRole === "tech" || appState.currentRole === "customer") {
+                showToast("คุณไม่มีสิทธิ์ลบโครงการออกจากระบบ", "warning");
+                return;
+            }
             const code = document.getElementById("edit-project-code").value;
             if (!code || !projectsData[code]) return;
             if (confirm(`คุณแน่ใจหรือไม่ว่าต้องการลบโครงการ ${code} ออกจากระบบ?\nการลบนี้ไม่สามารถย้อนกลับได้!`)) {
@@ -22791,7 +22790,7 @@ function showDraftBadge(modalId) {
                     switchView("projects-list");
                 }
             } else if (path === "/cost") {
-                if (appState && appState.currentRole === "pm") {
+                if (appState && (appState.currentRole === "pm" || appState.currentRole === "pe")) {
                     showToast("คุณไม่มีสิทธิ์เข้าถึงหน้านี้ (จำกัดเฉพาะ Admin และฝ่ายบัญชี)", "warning");
                     if (typeof switchView === "function") {
                         switchView("projects-list");
