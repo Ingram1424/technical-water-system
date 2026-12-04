@@ -6244,7 +6244,8 @@ function createRailwayClient() {
                                 body: JSON.stringify({ code: item.code, data: item.data })
                             });
                             const json = await res.json();
-                            return { data: json, error: json.success ? null : new Error(json.error) };
+                            const errMsg = json.error || json.detail || (!res.ok ? `HTTP ${res.status}` : null);
+                            return { data: json, error: json.success ? null : new Error(errMsg || "Upsert failed") };
                         } else {
                             const res = await fetch('/api/db/batch_sync', {
                                 method: 'POST',
@@ -6252,7 +6253,8 @@ function createRailwayClient() {
                                 body: JSON.stringify({ items: items.map(it => ({ code: it.code, data: it.data })) })
                             });
                             const json = await res.json();
-                            return { data: json, error: json.success ? null : new Error(json.error) };
+                            const errMsg = json.error || json.detail || (!res.ok ? `HTTP ${res.status}` : null);
+                            return { data: json, error: json.success ? null : new Error(errMsg || "Batch sync failed") };
                         }
                     } catch (e) {
                         return { data: null, error: e };
@@ -7646,34 +7648,52 @@ try {
     appState.staticUserOverrides = {};
 }
 
-window.saveCustomerAccounts = async function() {
+window.saveCustomerAccounts = async function(deletedKeys = []) {
     localStorage.setItem("technical_water_customer_accounts", JSON.stringify(appState.customerAccounts));
     localStorage.setItem("technical_water_static_user_overrides", JSON.stringify(appState.staticUserOverrides || {}));
     if (typeof supabaseClient !== "undefined") {
         try {
-            await supabaseClient.from('projects').upsert({
+            const payloadData = {
+                accounts: appState.customerAccounts,
+                staticUserOverrides: appState.staticUserOverrides || {}
+            };
+            if (Array.isArray(deletedKeys) && deletedKeys.length > 0) {
+                payloadData._deleted = deletedKeys;
+            }
+            const { error } = await supabaseClient.from('projects').upsert({
                 code: 'FILE:CUSTOMER_ACCOUNTS_DATA',
-                data: { 
-                    accounts: appState.customerAccounts,
-                    staticUserOverrides: appState.staticUserOverrides || {}
-                }
+                data: payloadData
             });
+            if (error) throw error;
         } catch (err) {
             console.error("Failed to sync customer accounts to Supabase:", err);
+            if (typeof showToast === "function") {
+                showToast(`❌ บันทึกข้อมูลบัญชีไปยังเซิร์ฟเวอร์ไม่สำเร็จ: ${err.message || err}`, "error");
+            }
+            throw err;
         }
     }
 };
 
-window.saveUserPermissions = async function() {
+window.saveUserPermissions = async function(deletedKeys = []) {
     localStorage.setItem("technical_water_user_permissions", JSON.stringify(appState.userPermissions));
     if (typeof supabaseClient !== "undefined") {
         try {
-            await supabaseClient.from('projects').upsert({
+            const payloadData = { permissions: appState.userPermissions };
+            if (Array.isArray(deletedKeys) && deletedKeys.length > 0) {
+                payloadData._deleted = deletedKeys;
+            }
+            const { error } = await supabaseClient.from('projects').upsert({
                 code: 'FILE:USER_PERMISSIONS_DATA',
-                data: { permissions: appState.userPermissions }
+                data: payloadData
             });
+            if (error) throw error;
         } catch (err) {
             console.error("Failed to sync user permissions to Supabase:", err);
+            if (typeof showToast === "function") {
+                showToast(`❌ บันทึกสิทธิ์ผู้ใช้ไปยังเซิร์ฟเวอร์ไม่สำเร็จ: ${err.message || err}`, "error");
+            }
+            throw err;
         }
     }
 };
@@ -20936,7 +20956,7 @@ window.selectUserForPermission = function(key) {
     }
 };
 
-window.deleteCustomerAccount = function(key) {
+window.deleteCustomerAccount = async function(key) {
     const acc = appState.customerAccounts[key];
     if (!acc) return;
     if (Object.keys(appState.customerAccounts).length <= 1) {
@@ -20944,15 +20964,19 @@ window.deleteCustomerAccount = function(key) {
         return;
     }
     if (!confirm(`ยืนยันการลบบัญชีลูกค้า "${acc.name}" (${acc.username}) ออกจากระบบ?`)) return;
-    
+
     delete appState.customerAccounts[key];
     if (appState.userPermissions && appState.userPermissions[key]) {
         delete appState.userPermissions[key];
     }
-    saveCustomerAccounts();
-    saveUserPermissions();
-    showToast(`ลบบัญชี "${acc.name || acc.username}" เรียบร้อยแล้ว`, "info");
     renderPermissionsManagement();
+
+    try {
+        await Promise.all([saveCustomerAccounts([key]), saveUserPermissions([key])]);
+        showToast(`ลบบัญชี "${acc.name || acc.username}" เรียบร้อยแล้ว`, "info");
+    } catch (err) {
+        console.error("Failed to persist account deletion:", err);
+    }
 };
 
 

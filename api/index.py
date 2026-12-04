@@ -457,6 +457,7 @@ def merge_payload_data(code: str, existing_data: dict, new_data: dict) -> dict:
                             acc_v["password"] = old_accs[acc_k]["password"]
 
     deleted_items = set(new_data.get("_deleted", [])) if isinstance(new_data.get("_deleted"), list) else set()
+    deleted_str_items = {str(x) for x in deleted_items}
 
     # Deep merge top-level keys & union lists (BUG-06)
     merged = dict(existing_data)
@@ -470,11 +471,14 @@ def merge_payload_data(code: str, existing_data: dict, new_data: dict) -> dict:
                 if item not in combined:
                     combined.append(item)
             if deleted_items:
-                combined = [x for x in combined if x not in deleted_items]
+                combined = [x for x in combined if x not in deleted_items and str(x) not in deleted_str_items]
             merged[k] = combined
         elif isinstance(v, dict) and isinstance(merged.get(k), dict):
             mdict = dict(merged[k])
             mdict.update(v)
+            if deleted_items:
+                for dk in [mk for mk in list(mdict.keys()) if mk in deleted_items or str(mk) in deleted_str_items]:
+                    del mdict[dk]
             merged[k] = mdict
         else:
             merged[k] = v
