@@ -4477,11 +4477,13 @@ document.addEventListener("DOMContentLoaded", () => {
             `).join("");
             
             const signaturesGridHTML = resolvedSignatures.map(sig => `
-                <div style="text-align: center; width: 140px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; font-size: 11px;">
-                    <img src="${sig.image}" style="max-width: 100px; max-height: 40px; object-fit: contain;">
-                    <div style="font-size: 9px; color: #64748b; margin-top: 2px;">( ........................................ )</div>
-                    <div style="font-weight: bold; color: #1e293b; margin-top: 2px;">${sig.name}</div>
-                    <div style="font-size: 10px; color: #64748b;">${sig.role}</div>
+                <div style="text-align: center; width: 175px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; font-size: 11px;">
+                    <div style="height: 48px; width: 100%; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 4px;">
+                        ${sig.image ? `<img src="${sig.image}" style="max-width: 110px; max-height: 46px; object-fit: contain;">` : ''}
+                    </div>
+                    <div style="font-size: 9px; color: #64748b; line-height: 1.4;">( ........................................ )</div>
+                    <div style="font-weight: bold; color: #1e293b; margin-top: 2px; line-height: 1.4;">${sig.name}</div>
+                    <div style="font-size: 10px; color: #64748b; line-height: 1.4;">${sig.role}</div>
                 </div>
             `).join("");
             
@@ -4611,7 +4613,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         ${resolvedSignatures.length > 0 ? `
                             <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 20px; border-top: 1px dashed #cbd5e1; padding-top: 16px; page-break-inside: avoid;">
                                 <span style="font-size: 12px; font-weight: 700; color: #0f172a; border-left: 3px solid #1e3a8a; padding-left: 8px;">ผู้รับรองการปฏิบัติงาน</span>
-                                <div style="display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; margin-top: 6px;">
+                                <div style="display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; align-items: flex-start; margin-top: 6px;">
                                     ${signaturesGridHTML}
                                 </div>
                             </div>
