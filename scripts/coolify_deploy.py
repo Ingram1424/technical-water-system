@@ -1,12 +1,32 @@
 #!/usr/bin/env python3
+import os
 import sys
 import time
 import json
 import ssl
 import urllib.request
+from pathlib import Path
 
 COOLIFY_URL = "https://coolify-pricedee.langkaamulets.com/api/v1"
-ROOT_TOKEN = "8|w4NOuX3AX44RXlzfcM37g2Gz46ArW9P2j0ezLxZVd75a19e3"
+TOKEN_FILE = Path(__file__).resolve().parent.parent / ".coolify_token"
+
+
+def load_coolify_token():
+    env_token = os.environ.get("COOLIFY_API_TOKEN", "").strip()
+    if env_token:
+        return env_token
+    if TOKEN_FILE.is_file():
+        file_token = TOKEN_FILE.read_text(encoding="utf-8").strip()
+        if file_token:
+            return file_token
+    print(
+        f"[-] Missing Coolify API token. Set COOLIFY_API_TOKEN or create {TOKEN_FILE}.",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+
+
+ROOT_TOKEN = load_coolify_token()
 
 APPS = {
     "tw": "l33ihcvrp6oc39u3rriar3aw",        # technical-water-web (project.technical-water.com)
