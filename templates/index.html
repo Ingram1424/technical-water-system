@@ -2698,6 +2698,131 @@ select.form-control {
 }
 
 /* ==========================================================================
+   ACTUAL PROGRESS (S-CURVE) STICKY TOOLBAR & STICKY TABLE HEADER
+   ========================================================================== */
+#scurve-sticky-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+    border-bottom: none;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+#scurve-sticky-toolbar .scurve-toolbar-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+#scurve-sticky-toolbar .scurve-toolbar-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy-dark);
+    font-family: 'Prompt', sans-serif;
+}
+
+#scurve-sticky-toolbar .scurve-toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+#scurve-dirty-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+    font-family: 'Prompt', sans-serif;
+    white-space: nowrap;
+}
+
+#scurve-dirty-status-pill.is-dirty {
+    background: #fef3c7;
+    color: #b45309;
+    border-color: #fcd34d;
+}
+
+#scurve-table-scroll-wrap {
+    max-height: calc(100vh - 220px);
+    min-height: 360px;
+    overflow: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    position: relative;
+    background: #ffffff;
+    -webkit-overflow-scrolling: touch;
+}
+
+.role-accounting #scurve-table-scroll-wrap,
+.role-customer #scurve-table-scroll-wrap,
+.role-technician #scurve-table-scroll-wrap,
+.role-tech #scurve-table-scroll-wrap {
+    border-radius: var(--radius-md);
+}
+
+#scurve-dynamic-table {
+    border-collapse: separate !important;
+    border-spacing: 0;
+    border: none !important;
+}
+
+#scurve-dynamic-table thead tr:first-child th {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #e0e7ff;
+    background-clip: padding-box;
+    box-shadow: inset 0 -1px 0 var(--border-color);
+}
+
+#scurve-dynamic-table thead tr:nth-child(2) th {
+    position: sticky;
+    top: var(--scurve-thead-r1-h, 40px);
+    z-index: 19;
+    background: #f1f5f9;
+    background-clip: padding-box;
+    box-shadow: inset 0 -2px 0 var(--border-color);
+}
+
+#scurve-dynamic-table tbody td,
+#scurve-dynamic-table tfoot td {
+    border-bottom: 1px solid var(--border-color);
+}
+
+@media print {
+    #scurve-sticky-toolbar {
+        display: none !important;
+    }
+    #scurve-table-scroll-wrap {
+        max-height: none !important;
+        overflow: visible !important;
+        border-radius: var(--radius-md) !important;
+    }
+    #scurve-dynamic-table thead tr:first-child th,
+    #scurve-dynamic-table thead tr:nth-child(2) th {
+        position: static !important;
+    }
+}
+
+/* ==========================================================================
    SUBTAB 1: GENERAL INFO LABELS & WIDGETS
    ========================================================================== */
 .mini-kpi-grid {
@@ -5069,8 +5194,28 @@ body.gallery-select-mode .gallery-select-cb-wrapper {
                                             <button id="toggle-actual-mode" style="" style="padding: 6px 16px; font-size: 11px; border: none; cursor: pointer; background: #f8fafc; color: var(--text-muted); font-weight: 600; border-left: 1px solid var(--border-color);">งานจริง (Actual)</button>
                                         </div>
                                     </div>
-                                    <div style="overflow-x: auto;">
-                                        <table class="table grid-table" id="scurve-dynamic-table" style="width: 100%; min-width: 1200px; font-size: 11px; border-collapse: collapse; border: 1px solid var(--border-color);">
+                                    <div id="scurve-sticky-toolbar" class="hide-accounting hide-customer hide-technician hide-tech">
+                                        <div class="scurve-toolbar-left">
+                                            <span class="scurve-toolbar-title"><i class="fa-solid fa-table-list" style="color: var(--primary-blue); margin-right: 4px;"></i>ตารางบันทึกความคืบหน้า (S-Curve)</span>
+                                            <span id="scurve-dirty-status-pill">ข้อมูลเป็นปัจจุบัน</span>
+                                        </div>
+                                        <div class="scurve-toolbar-actions">
+                                            <button type="button" class="btn btn-sm btn-outline" id="btn-sticky-scurve-add-month" style="font-size: 11px; padding: 5px 10px; height: auto;">
+                                                <i class="fa-solid fa-calendar-plus"></i> เพิ่มเดือน
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline" id="btn-sticky-scurve-add-main" style="font-size: 11px; padding: 5px 10px; height: auto;">
+                                                <i class="fa-solid fa-list"></i> เพิ่มงานหลัก
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline" id="btn-sticky-scurve-add-sub" style="font-size: 11px; padding: 5px 10px; height: auto;">
+                                                <i class="fa-solid fa-bars-staggered"></i> เพิ่มงานย่อย
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-primary" id="btn-sticky-scurve-save" title="บันทึกข้อมูล (Ctrl+S / Cmd+S)" style="font-size: 11px; padding: 5px 12px; height: auto;">
+                                                <i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูล
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="scurve-table-scroll-wrap">
+                                        <table class="table grid-table" id="scurve-dynamic-table" style="width: 100%; min-width: 1200px; font-size: 11px; border-collapse: separate; border-spacing: 0;">
                                             <thead id="scurve-table-head">
                                                 <!-- Dynamically populated headers (Months and Weeks) -->
                                             </thead>
@@ -10159,6 +10304,7 @@ function deleteScurveRow(idx) {
         const deleted = project.scurveData.splice(idx, 1);
         showToast(`ลบรายการงาน: ${deleted[0].name || 'ไม่มีชื่อ'} สำเร็จ!`, "success");
         saveToLocalStorage();
+        if (typeof window.setScurveDirtyState === "function") window.setScurveDirtyState(true);
         renderSubnavActualProgress(project);
     }
 }
@@ -10720,6 +10866,10 @@ function initScurveAutocomplete(project, textarea) {
 
 function renderSubnavActualProgress(project) {
     const canEdit = (appState.currentRole === "pm" || appState.currentRole === "admin" || appState.currentRole === "pe") && appState.selectedDetailProject !== "all";
+    if (typeof window.setScurveDirtyState === "function" && window._scurveLastProjectCode !== appState.selectedDetailProject) {
+        window._scurveLastProjectCode = appState.selectedDetailProject;
+        window.setScurveDirtyState(false);
+    }
     
     // Bind and set S-Curve Timeframe dropdown
     const scurveModeSelect = document.getElementById("scurve-timeframe-mode");
@@ -10829,6 +10979,9 @@ function renderSubnavActualProgress(project) {
     headerRow1 += `<th rowspan="2" class="hide-accounting hide-customer" style="padding: 10px; width: 40px; border: 1px solid var(--border-color);">ลบ</th></tr>`;
     headerRow2 += `</tr>`;
     head.innerHTML = headerRow1 + headerRow2;
+    if (typeof window.syncScurveStickyHeaderOffset === "function") {
+        requestAnimationFrame(() => window.syncScurveStickyHeaderOffset());
+    }
  
     // Build Body
     body.innerHTML = "";
@@ -16274,6 +16427,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!proj.scurveMonths) proj.scurveMonths = ["Month 1"];
             proj.scurveMonths.push("Month " + (proj.scurveMonths.length + 1));
             renderSubnavActualProgress(proj);
+            if (typeof window.setScurveDirtyState === "function") window.setScurveDirtyState(true);
         });
     }
 
@@ -16290,6 +16444,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 plan: new Array(len).fill(0), actual: new Array(len).fill(0)
             });
             renderSubnavActualProgress(proj);
+            if (typeof window.setScurveDirtyState === "function") window.setScurveDirtyState(true);
+            const scrollWrap = document.getElementById("scurve-table-scroll-wrap");
+            if (scrollWrap) {
+                requestAnimationFrame(() => scrollWrap.scrollTo({ top: scrollWrap.scrollHeight, behavior: "smooth" }));
+            }
             showToast("เพิ่มงานหลักเรียบร้อย", "info");
         });
     }
@@ -16307,6 +16466,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 plan: new Array(len).fill(0), actual: new Array(len).fill(0)
             });
             renderSubnavActualProgress(proj);
+            if (typeof window.setScurveDirtyState === "function") window.setScurveDirtyState(true);
+            const scrollWrap = document.getElementById("scurve-table-scroll-wrap");
+            if (scrollWrap) {
+                requestAnimationFrame(() => scrollWrap.scrollTo({ top: scrollWrap.scrollHeight, behavior: "smooth" }));
+            }
             showToast("เพิ่มงานย่อยเรียบร้อย", "info");
         });
     }
@@ -16326,6 +16490,11 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             const proj = projectsData[code];
             if (!proj || !proj.scurveData) return;
+
+            // Capture current scroll position so PE stays on the exact row after save
+            const scrollWrap = document.getElementById("scurve-table-scroll-wrap");
+            const savedScrollTop = scrollWrap ? scrollWrap.scrollTop : 0;
+            const savedScrollLeft = scrollWrap ? scrollWrap.scrollLeft : 0;
             
             // Read month names
             const monthInputs = document.querySelectorAll('.scurve-month-name');
@@ -16376,7 +16545,88 @@ document.addEventListener("DOMContentLoaded", () => {
             recalculateJobsFromTasks(proj);
             saveToLocalStorage();
             renderSubnavActualProgress(proj);
+            if (typeof window.setScurveDirtyState === "function") window.setScurveDirtyState(false);
+            if (scrollWrap) {
+                requestAnimationFrame(() => {
+                    scrollWrap.scrollTop = savedScrollTop;
+                    scrollWrap.scrollLeft = savedScrollLeft;
+                });
+            }
             showToast("บันทึกข้อมูลแผนงาน S-Curve เรียบร้อยแล้ว!", "success");
+        });
+    }
+
+    // Sticky toolbar helpers: dynamic row-2 offset, dirty indicator, proxy buttons, Ctrl+S / Cmd+S
+    window.syncScurveStickyHeaderOffset = function() {
+        const head = document.getElementById("scurve-table-head");
+        if (!head) return;
+        const firstRowColspanTh = head.querySelector("tr:first-child th[colspan]");
+        if (!firstRowColspanTh) return;
+        const h = firstRowColspanTh.getBoundingClientRect().height;
+        if (h > 10) {
+            head.style.setProperty("--scurve-thead-r1-h", Math.round(h) + "px");
+        }
+    };
+
+    window.setScurveDirtyState = function(isDirty) {
+        window._scurveIsDirty = !!isDirty;
+        const pill = document.getElementById("scurve-dirty-status-pill");
+        if (!pill) return;
+        if (window._scurveIsDirty) {
+            pill.classList.add("is-dirty");
+            pill.textContent = "มีการแก้ไขที่ยังไม่บันทึก";
+        } else {
+            pill.classList.remove("is-dirty");
+            pill.textContent = "ข้อมูลเป็นปัจจุบัน";
+        }
+    };
+
+    const scurveHeadForResize = document.getElementById("scurve-table-head");
+    if (scurveHeadForResize && !window._scurveHeaderResizeBound) {
+        window._scurveHeaderResizeBound = true;
+        if (typeof ResizeObserver !== "undefined") {
+            const ro = new ResizeObserver(() => window.syncScurveStickyHeaderOffset());
+            ro.observe(scurveHeadForResize);
+        }
+        window.addEventListener("resize", () => window.syncScurveStickyHeaderOffset());
+    }
+
+    const scurveTableForDirty = document.getElementById("scurve-dynamic-table");
+    if (scurveTableForDirty && !window._scurveDirtyInputBound) {
+        window._scurveDirtyInputBound = true;
+        scurveTableForDirty.addEventListener("input", function(e) {
+            if (!e.target || (e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA")) return;
+            if (appState.currentRole === "technician" || appState.currentRole === "tech" || appState.currentRole === "accounting" || appState.currentRole === "customer") return;
+            window.setScurveDirtyState(true);
+        });
+    }
+
+    const stickyButtonMappings = [
+        ["btn-sticky-scurve-add-month", "btn-add-scurve-month"],
+        ["btn-sticky-scurve-add-main", "btn-add-scurve-main-task"],
+        ["btn-sticky-scurve-add-sub", "btn-add-scurve-sub-task"],
+        ["btn-sticky-scurve-save", "btn-save-scurve-data"]
+    ];
+    stickyButtonMappings.forEach(([stickyId, targetId]) => {
+        const stickyBtn = document.getElementById(stickyId);
+        const targetBtn = document.getElementById(targetId);
+        if (stickyBtn && targetBtn && !stickyBtn.dataset.proxyBound) {
+            stickyBtn.dataset.proxyBound = "1";
+            stickyBtn.addEventListener("click", () => targetBtn.click());
+        }
+    });
+
+    if (!window._scurveCtrlSBound) {
+        window._scurveCtrlSBound = true;
+        window.addEventListener("keydown", function(e) {
+            if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "s") return;
+            const panel = document.getElementById("subtab-actual-progress-view");
+            if (!panel || !panel.classList.contains("active") || panel.offsetParent === null) return;
+            if (appState.currentRole === "technician" || appState.currentRole === "tech" || appState.currentRole === "accounting" || appState.currentRole === "customer") return;
+            const saveBtn = document.getElementById("btn-save-scurve-data");
+            if (!saveBtn) return;
+            e.preventDefault();
+            saveBtn.click();
         });
     }
 
